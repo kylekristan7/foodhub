@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodHub — Restaurant User Flow &amp; Ordering App</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Sticky Header & Logo -->
+  <nav class="navbar navbar-expand-lg sticky-top bg-white border-bottom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bolder fs-4" href="#" onclick="setView('home')">
+        <span class="logo-dot me-1"></span>Food<span class="text-hub">Hub</span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto gap-lg-2">
+          <li class="nav-item">
+            <button class="nav-link btn btn-link" data-view-nav="home" onclick="setView('home')">Home</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link btn btn-link" data-view-nav="menu" onclick="setView('menu')">Menu</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link btn btn-link" data-view-nav="about" onclick="setView('about')">About</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link btn btn-link" data-view-nav="checkout" onclick="setView('checkout')">Checkout</button>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <button
+            class="btn btn-outline-dark btn-sm rounded-pill px-3"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#cartOffcanvas"
+            aria-controls="cartOffcanvas"
+          >
+            Cart <span id="navCartCount" class="badge bg-hub ms-1">0</span>
+          </button>
+          <button class="btn btn-hub btn-sm rounded-pill px-3" onclick="setView('menu')">
+            Order Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Step Flow Strip (matches wireframe stages 1-4) -->
+  <div class="bg-light border-bottom py-2">
+    <div class="container d-flex flex-wrap gap-2 align-items-center justify-content-between small">
+      <div class="d-flex flex-wrap gap-1" id="flowTabs">
+        <button class="btn btn-sm btn-hub rounded-pill" data-flow="home" onclick="setView('home')">1. Home</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" data-flow="menu" onclick="setView('menu')">2. Menu &amp; Filter</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" data-flow="cart" onclick="openCartDrawer()">3. Cart Drawer</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" data-flow="checkout" onclick="setView('checkout')">4. Checkout</button>
+      </div>
+      <span class="text-secondary">Interactive Wireframe Build</span>
+    </div>
+  </div>
+
+  <!-- VIEW 1: HOME / LANDING PAGE -->
+  <section id="view-home" class="view-section">
+    <header class="hero-box py-5 border-bottom">
+      <div class="container py-3">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-3">Delicious Food Delivered</h1>
+            <p class="lead text-secondary mb-4">
+              Fresh burgers, woodfired mains, Asian bowls, and desserts prepared hot and delivered fast.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-hub btn-lg px-4" onclick="setView('menu')">Browse Menu</button>
+              <a href="#how-it-works" class="btn btn-outline-dark btn-lg px-4">How It Works</a>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="hero-media rounded-4 overflow-hidden border shadow-sm">
+              <img
+                src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80"
+                alt="FoodHub featured table spread"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container py-5">
+      <h2 class="h4 fw-bold mb-3">Featured Categories</h2>
+      <div class="row g-3 mb-5" id="featuredCategories"></div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">Featured Dishes</h2>
+        <button class="btn btn-sm btn-outline-dark" onclick="setView('menu')">View Full Menu &rarr;</button>
+      </div>
+      <div class="row g-4 mb-5" id="featuredDishes"></div>
+
+      <div id="how-it-works" class="p-4 rounded-4 bg-white border d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar-circle">FH</div>
+          <div>
+            <div class="fw-bold">"Super bilis dumating at mainit pa ang burger!"</div>
+            <div class="small text-secondary">Marco R. &bull; Verified FoodHub Customer &bull; Open Daily 9AM–10PM</div>
+          </div>
+        </div>
+        <button class="btn btn-hub" onclick="setView('menu')">Start Ordering</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: MENU & FILTER PAGE -->
+  <section id="view-menu" class="view-section d-none">
+    <div class="container py-4 pb-5">
+      <div class="row g-4">
+        <!-- Left Sidebar Filters -->
+        <aside class="col-lg-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 sticky-filter">
+            <h2 class="h5 fw-bold mb-3">Filters</h2>
+
+            <input
+              id="menuSearch"
+              type="search"
+              class="form-control mb-3"
+              placeholder="Search dishes..."
+              aria-label="Search dishes"
+            />
+
+            <div class="small fw-bold text-uppercase text-secondary mb-2">Attributes</div>
+            <div class="form-check mb-1">
+              <input class="form-check-input filter-attr" type="checkbox" id="fltVeg" value="veg" />
+              <label class="form-check-label" for="fltVeg">Veg</label>
+            </div>
+            <div class="form-check mb-1">
+              <input class="form-check-input filter-attr" type="checkbox" id="fltSpicy" value="spicy" />
+              <label class="form-check-label" for="fltSpicy">Spicy</label>
+            </div>
+            <div class="form-check mb-1">
+              <input class="form-check-input filter-attr" type="checkbox" id="fltUnder" value="under" />
+              <label class="form-check-label" for="fltUnder">Under ₱350</label>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input filter-attr" type="checkbox" id="fltFast" value="fast" />
+              <label class="form-check-label" for="fltFast">Fast Delivery</label>
+            </div>
+
+            <div class="small fw-bold text-uppercase text-secondary mb-2">Categories</div>
+            <div class="list-group list-group-flush" id="categoryList">
+              <button class="list-group-item list-group-item-action active" data-cat="all">All Dishes</button>
+              <button class="list-group-item list-group-item-action" data-cat="burgers">Burgers</button>
+              <button class="list-group-item list-group-item-action" data-cat="pizza">Pizza</button>
+              <button class="list-group-item list-group-item-action" data-cat="asian">Asian</button>
+              <button class="list-group-item list-group-item-action" data-cat="desserts">Desserts</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Menu Cards -->
+        <div class="col-lg-9">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 fw-bold mb-0">Menu</h1>
+            <span id="menuResultCount" class="small text-secondary"></span>
+          </div>
+          <div id="menuCardsGrid" class="row g-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Cart Status Badge -->
+    <div class="floating-cart-bar shadow-lg border">
+      <div class="container d-flex justify-content-between align-items-center py-2">
+        <div class="fw-semibold">
+          Items: <span id="barCount">0</span> &bull; <span id="barTotal" class="text-hub">₱0</span>
+        </div>
+        <button class="btn btn-hub btn-sm px-3" onclick="openCartDrawer()">View Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ABOUT / STORY -->
+  <section id="view-about" class="view-section d-none">
+    <div class="container py-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <h1 class="fw-bold mb-3">About FoodHub</h1>
+        <p class="text-secondary">
+          Built around a clean 4-stage ordering flow—discovery, filtering, slide-out cart review,
+          and fast checkout—so guests can order in seconds on desktop or mobile.
+        </p>
+        <button class="btn btn-hub mt-2" style="width: fit-content;" onclick="setView('menu')">
+          Go to Menu
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: CHECKOUT & PAYMENT -->
+  <section id="view-checkout" class="view-section d-none">
+    <div class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold mb-0">Checkout</h1>
+        <button class="btn btn-outline-secondary btn-sm" onclick="openCartDrawer()">Edit Cart</button>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <form id="checkoutForm" class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h2 class="h5 fw-bold mb-3">1. Delivery Address</h2>
+            <div class="mb-3">
+              <label class="form-label" for="custName">Name</label>
+              <input id="custName" type="text" class="form-control" placeholder="Juan Dela Cruz" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="custAddress">Address</label>
+              <input id="custAddress" type="text" class="form-control" placeholder="Imelda Valley, Palayan City" required />
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="custPhone">Phone</label>
+              <input id="custPhone" type="tel" class="form-control" placeholder="09XX XXX XXXX" required />
+            </div>
+
+            <h2 class="h5 fw-bold mb-3">2. Payment Method</h2>
+            <div class="d-flex flex-column gap-2 mb-4">
+              <label class="pay-option border rounded-3 p-3 d-flex align-items-center gap-2">
+                <input type="radio" name="paymentMethod" value="Card" checked />
+                <span class="fw-semibold">Card</span>
+              </label>
+              <label class="pay-option border rounded-3 p-3 d-flex align-items-center gap-2">
+                <input type="radio" name="paymentMethod" value="Cash" />
+                <span class="fw-semibold">Cash on Delivery</span>
+              </label>
+              <label class="pay-option border rounded-3 p-3 d-flex align-items-center gap-2">
+                <input type="radio" name="paymentMethod" value="GCash" />
+                <span class="fw-semibold">GCash</span>
+              </label>
+            </div>
+
+            <button type="submit" id="placeOrderBtn" class="btn btn-hub btn-lg w-100">
+              Place Order &mdash; <span id="checkoutBtnTotal">₱0</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+            <div id="checkoutItems" class="mb-3"></div>
+            <div class="border-top pt-3">
+              <div class="d-flex justify-content-between small text-secondary mb-1">
+                <span>Subtotal</span>
+                <span id="coSubtotal">₱0</span>
+              </div>
+              <div class="d-flex justify-content-between small text-secondary mb-2">
+                <span>Delivery</span>
+                <span id="coDelivery">₱0</span>
+              </div>
+              <div class="d-flex justify-content-between fw-bold fs-5">
+                <span>Total</span>
+                <span id="coTotal" class="text-hub">₱0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: SLIDE-OUT CART DRAWER -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartTitle">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title fw-bold" id="cartTitle">
+        Your Order (<span id="drawerCount">0</span>)
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column">
+      <div id="drawerItems" class="flex-grow-1 overflow-auto"></div>
+
+      <div class="border-top pt-3 mt-3">
+        <div class="d-flex justify-content-between small text-secondary mb-1">
+          <span>Subtotal</span>
+          <span id="drawerSubtotal">₱0</span>
+        </div>
+        <div class="d-flex justify-content-between small text-secondary mb-2">
+          <span>Delivery</span>
+          <span id="drawerDelivery">₱0</span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+          <span>Total</span>
+          <span id="drawerTotal">₱0</span>
+        </div>
+        <button id="proceedCheckoutBtn" class="btn btn-hub w-100 py-2 fw-semibold">
+          Proceed to Checkout &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER CONFIRMATION MODAL -->
+  <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-3">
+        <div class="modal-body">
+          <div class="success-check mx-auto mb-3">&#10003;</div>
+          <h3 class="fw-bold mb-1">Success! Order <span id="orderNumber">#1042</span></h3>
+          <p class="text-secondary mb-3" id="orderSummaryText"></p>
+          <button type="button" class="btn btn-hub px-4" data-bs-dismiss="modal" onclick="setView('home')">
+            Back to Home
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
